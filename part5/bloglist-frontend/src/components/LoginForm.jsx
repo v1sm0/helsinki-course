@@ -1,11 +1,11 @@
 import React from 'react'
 import loginService from '../services/login'
 
-export default function LoginForm({username, password, setUsername, setPassword, setUser, setNotification}) {
+export default function LoginForm({ username, password, setUsername, setPassword, setUser, setNotification }) {
 
   const handleLogin = async (event) => {
     event.preventDefault()
-    try { 
+    try {
       const user = await loginService.login({ username, password })
       loginService.setUser(user)
       loginService.setToken(user.token)
@@ -24,30 +24,30 @@ export default function LoginForm({username, password, setUsername, setPassword,
 
   return (
     <div>
-    <h2>Login</h2>
-    <form onSubmit={handleLogin}>
-      <div>
-        <label>
-          username
-          <input
-            type="text"
-            value={username}
-            onChange={({ target }) => setUsername(target.value)}
-          />
-        </label>
-      </div>
-      <div>
-        <label>
-          password
-          <input
-            type="password"
-            value={password}
-            onChange={({ target }) => setPassword(target.value)}
-          />
-        </label>
-      </div>
-      <button type="submit">login</button>
-    </form>
+      <h2>Login</h2>
+      <form onSubmit={handleLogin}>
+        <div>
+          <label>
+            username
+            <input
+              type="text"
+              value={username}
+              onChange={({ target }) => setUsername(target.value)}
+            />
+          </label>
+        </div>
+        <div>
+          <label>
+            password
+            <input
+              type="password"
+              value={password}
+              onChange={({ target }) => setPassword(target.value)}
+            />
+          </label>
+        </div>
+        <button type="submit">login</button>
+      </form>
     </div>
   )
 }

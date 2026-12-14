@@ -17,8 +17,8 @@ const Blog = ({ blog, updateBlog, deleteBlog, user }) => {
   const titleStyle = {
     fontWeight: 'bold'
   }
-  const [view, setView] = useState(false);
-  
+  const [view, setView] = useState(false)
+
   const viewBlog = () => {
     setView(!view)
   }

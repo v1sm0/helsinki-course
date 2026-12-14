@@ -81,7 +81,7 @@ const App = () => {
           <h2>blogs</h2>
           <div>
             <p>{user.name} logged in <br />
-            <button onClick={handleLogout}>logout</button>          
+              <button onClick={handleLogout}>logout</button>
             </p>
           </div>
           {isCreatingBlog ? (
