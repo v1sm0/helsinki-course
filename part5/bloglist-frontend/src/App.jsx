@@ -11,15 +11,14 @@ const App = () => {
   const [blogs, setBlogs] = useState([])
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
+  const [isCreatingBlog, setIsCreatingBlog] = useState(false)
+
   useEffect(() => {
     blogService.getAll().then(blogs =>
       setBlogs( blogs )
-    )  
+    )
   }, [])
 
   useEffect(() => {
@@ -35,24 +34,43 @@ const App = () => {
     setUser(null)
   }
 
-  const handleBlogSubmit = async (event) => {
-    event.preventDefault()
+  const createBlog = async (blog) => {
     try {
-      const newBlog = await blogService.create(title, author, url)
-      setTitle('')
-      setAuthor('')
-      setUrl('')
+      const newBlog = await blogService.create(blog.title, blog.author, blog.url)
       setBlogs(blogs.concat(newBlog))
       setNotification({ type: 'success', message: 'Blog created successfully' })
       setTimeout(() => {
         setNotification(null)
       }, 5000)
+      return true
     } catch (error) {
       console.log('error creating blog', error.response.data)
       setNotification({ type: 'error', message: error.response.data.error })
       setTimeout(() => {
         setNotification(null)
       }, 5000)
+      return false
+    }
+  }
+
+  const updateBlog = async (id, blog) => {
+    try {
+      const updatedBlog = await blogService.update(id, blog)
+      setBlogs(blogs.map(b => b.id === id
+        ? { ...updatedBlog, user: updatedBlog.user && updatedBlog.user.name ? updatedBlog.user : b.user }
+        : b
+      ))
+    } catch (error) {
+      console.log('error updating blog', error.response.data)
+    }
+  }
+
+  const deleteBlog = async (id) => {
+    try {
+      await blogService.remove(id)
+      setBlogs(blogs.filter(b => b.id !== id))
+    } catch (error) {
+      console.log('error deleting blog', error.response.data)
     }
   }
   return (
@@ -61,12 +79,21 @@ const App = () => {
       {user ? (
         <>
           <h2>blogs</h2>
-          <p>{user.name} logged in</p>
-          <button onClick={handleLogout}>logout</button>
-          {blogs.map(blog =>
-            <Blog key={blog.id} blog={blog} />
+          <div>
+            <p>{user.name} logged in <br />
+            <button onClick={handleLogout}>logout</button>          
+            </p>
+          </div>
+          {isCreatingBlog ? (
+            <BlogSubmit createBlog={createBlog} setIsCreatingBlog={setIsCreatingBlog} />
+          ) : (
+            <>
+              <button onClick={() => setIsCreatingBlog(true)}>create new blog</button>
+              {blogs.sort((a, b) => b.likes - a.likes).map(blog => (
+                <Blog key={blog.id} blog={blog} updateBlog={updateBlog} deleteBlog={deleteBlog} user={user} />
+              ))}
+            </>
           )}
-          <BlogSubmit title={title} author={author} url={url} setTitle={setTitle} setAuthor={setAuthor} setUrl={setUrl} handleBlogSubmit={handleBlogSubmit} />
         </>
       ) : (
         <LoginForm username={username} password={password} setUsername={setUsername} setPassword={setPassword} setUser={setUser} setNotification={setNotification} />
