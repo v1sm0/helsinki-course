@@ -123,6 +123,65 @@ describe('addition of a new blog', () => {
   })
 })
 
+describe('deletion of a blog', () => {
+  test('a blog can be deleted', async () => {
+    const blogsAtStart = await Blog.find({})
+    const blogToDelete = blogsAtStart[0]
+
+    await api
+      .delete(`/api/blogs/${blogToDelete.id}`)
+      .expect(204)
+
+    const blogsAtEnd = await Blog.find({})
+
+    assert.strictEqual(blogsAtEnd.length, initialBlogs.length - 1)
+
+    const titles = blogsAtEnd.map(blog => blog.title)
+    assert.ok(!titles.includes(blogToDelete.title))
+  })
+})
+
+describe('updating a blog', () => {
+  test('the likes of a blog can be updated', async () => {
+    const blogsAtStart = await Blog.find({})
+    const blogToUpdate = blogsAtStart[0]
+
+    const updatedData = {
+      title: blogToUpdate.title,
+      author: blogToUpdate.author,
+      url: blogToUpdate.url,
+      likes: 100
+    }
+
+    const response = await api
+      .put(`/api/blogs/${blogToUpdate.id}`)
+      .send(updatedData)
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+
+    assert.strictEqual(response.body.likes, 100)
+
+    const blogsAtEnd = await Blog.find({})
+    const updatedBlog = blogsAtEnd.find(blog => blog.id === blogToUpdate.id)
+
+    assert.strictEqual(updatedBlog.likes, 100)
+  })
+
+  test('updating a nonexistent blog returns 404', async () => {
+    const nonexistentId = new mongoose.Types.ObjectId()
+
+    await api
+      .put(`/api/blogs/${nonexistentId}`)
+      .send({
+        title: 'Nonexistent blog',
+        author: 'Nobody',
+        url: 'https://example.com',
+        likes: 20
+      })
+      .expect(404)
+  })
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
