@@ -2,8 +2,12 @@ const { test, after, beforeEach, describe } = require('node:test')
 const assert = require('node:assert')
 const mongoose = require('mongoose')
 const supertest = require('supertest')
+const bcrypt = require('bcrypt')
+const jwt = require('jsonwebtoken')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
+const config = require('../utils/config')
 
 const api = supertest(app)
 
@@ -22,9 +26,33 @@ const initialBlogs = [
   }
 ]
 
+let token
+
 beforeEach(async () => {
   await Blog.deleteMany({})
-  await Blog.insertMany(initialBlogs)
+  await User.deleteMany({})
+
+  const passwordHash = await bcrypt.hash('secret123', 10)
+  const user = new User({
+    username: 'root',
+    name: 'Superuser',
+    passwordHash
+  })
+  const savedUser = await user.save()
+
+  token = jwt.sign(
+    { username: savedUser.username, id: savedUser._id },
+    config.SECRET
+  )
+
+  const blogsWithUser = initialBlogs.map(blog => ({
+    ...blog,
+    user: savedUser._id
+  }))
+  const savedBlogs = await Blog.insertMany(blogsWithUser)
+
+  savedUser.blogs = savedBlogs.map(blog => blog._id)
+  await savedUser.save()
 })
 
 describe('when there are initially some blogs saved', () => {
@@ -60,6 +88,7 @@ describe('addition of a new blog', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/)
@@ -81,6 +110,7 @@ describe('addition of a new blog', () => {
 
     const response = await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/)
@@ -97,6 +127,7 @@ describe('addition of a new blog', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(400)
 
@@ -114,12 +145,31 @@ describe('addition of a new blog', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(400)
 
     const response = await api.get('/api/blogs')
 
     assert.strictEqual(response.body.length, initialBlogs.length)
+  })
+
+  test('fails with status 401 if token is not provided', async () => {
+    const newBlog = {
+      title: 'Blog without token',
+      author: 'Edsger W. Dijkstra',
+      url: 'https://example.com/no-token',
+      likes: 5
+    }
+
+    await api
+      .post('/api/blogs')
+      .send(newBlog)
+      .expect(401)
+
+    const blogsAtEnd = await Blog.find({})
+
+    assert.strictEqual(blogsAtEnd.length, initialBlogs.length)
   })
 })
 
@@ -130,6 +180,7 @@ describe('deletion of a blog', () => {
 
     await api
       .delete(`/api/blogs/${blogToDelete.id}`)
+      .set('Authorization', `Bearer ${token}`)
       .expect(204)
 
     const blogsAtEnd = await Blog.find({})
