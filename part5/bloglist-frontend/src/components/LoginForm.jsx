@@ -1,7 +1,7 @@
 import React from 'react'
 import loginService from '../services/login'
 
-export default function LoginForm({username, password, setUsername, setPassword, setUser, setErrorMessage}) {
+export default function LoginForm({username, password, setUsername, setPassword, setUser, setNotification}) {
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -12,12 +12,12 @@ export default function LoginForm({username, password, setUsername, setPassword,
       setUser(user)
       setUsername('')
       setPassword('')
-      setErrorMessage(null)
+      setNotification(null)
     } catch (error) {
       console.log('wrong credentials', error.response.data)
-      setErrorMessage('Wrong credentials')
+      setNotification({ type: 'error', message: error.response.data.error })
       setTimeout(() => {
-        setErrorMessage(null)
+        setNotification(null)
       }, 5000)
     }
   }

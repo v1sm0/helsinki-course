@@ -3,7 +3,9 @@ import Blog from './components/Blog'
 import blogService from './services/blogs'
 import LoginForm from './components/LoginForm'
 import BlogSubmit from './components/BlogSubmit'
+import Notification from './components/Notification'
 import loginService from './services/login'
+import '../index.css'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -13,8 +15,7 @@ const App = () => {
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
   const [user, setUser] = useState(null)
-  const [successMessage, setSuccessMessage] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
+  const [notification, setNotification] = useState(null)
   useEffect(() => {
     blogService.getAll().then(blogs =>
       setBlogs( blogs )
@@ -42,22 +43,21 @@ const App = () => {
       setAuthor('')
       setUrl('')
       setBlogs(blogs.concat(newBlog))
-      setSuccessMessage('Blog created successfully')
+      setNotification({ type: 'success', message: 'Blog created successfully' })
       setTimeout(() => {
-        setSuccessMessage(null)
+        setNotification(null)
       }, 5000)
     } catch (error) {
       console.log('error creating blog', error.response.data)
-      setErrorMessage('Error creating blog')
+      setNotification({ type: 'error', message: error.response.data.error })
       setTimeout(() => {
-        setErrorMessage(null)
+        setNotification(null)
       }, 5000)
     }
   }
   return (
     <div>
-      {successMessage && <div style={{ color: 'green' }}>{successMessage}</div>}
-      {errorMessage && <div style={{ color: 'red' }}>{errorMessage}</div>}
+      <Notification notification={notification} />
       {user ? (
         <>
           <h2>blogs</h2>
@@ -69,7 +69,7 @@ const App = () => {
           <BlogSubmit title={title} author={author} url={url} setTitle={setTitle} setAuthor={setAuthor} setUrl={setUrl} handleBlogSubmit={handleBlogSubmit} />
         </>
       ) : (
-        <LoginForm username={username} password={password} setUsername={setUsername} setPassword={setPassword} setUser={setUser} setErrorMessage={setErrorMessage} />
+        <LoginForm username={username} password={password} setUsername={setUsername} setPassword={setPassword} setUser={setUser} setNotification={setNotification} />
       )}
 
     </div>
