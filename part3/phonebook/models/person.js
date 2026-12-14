@@ -21,11 +21,13 @@ const personSchema = new mongoose.Schema({
     type: String,
     minLength: 3,
     required: true,
+    trim: true,
   },
   number: {
     type: String,
     minLength: 8,
     required: true,
+    trim: true,
     validate: {
       validator: isValidPhoneNumber,
       message: (props) => `${props.value} is not a valid phone number`,
