@@ -23,7 +23,7 @@ const personSchema = new mongoose.Schema({
 const Person = mongoose.model('Person', personSchema)
 
 mongoose.connect(url)
-  .then(result => {
+  .then(() => {
     console.log('connected to MongoDB')
     if (process.argv.length === 3) {
       console.log('phonebook:')
@@ -38,7 +38,7 @@ mongoose.connect(url)
         name: process_name,
         number: process_number
       })
-      person.save().then(result => {
+      person.save().then(() => {
         console.log(`added ${process_name} number ${process_number} to phonebook`)
         mongoose.connection.close()
       })
