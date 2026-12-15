@@ -38,6 +38,7 @@ const App = () => {
     try {
       const newBlog = await blogService.create(blog.title, blog.author, blog.url)
       setBlogs(blogs.concat(newBlog))
+      setIsCreatingBlog(false)
       setNotification({ type: 'success', message: 'Blog created successfully' })
       setTimeout(() => {
         setNotification(null)

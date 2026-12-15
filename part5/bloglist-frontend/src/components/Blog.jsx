@@ -39,7 +39,7 @@ const Blog = ({ blog, updateBlog, deleteBlog, user }) => {
   const showDelete = blog.user && user && blog.user.username === user.username
 
   return (
-    <div style={blogStyle}>
+    <div style={blogStyle} className="blog">
       <div style={buttonStyle}>
         <span style={titleStyle}>{blog.title} {blog.author}</span>
         <button onClick={() => viewBlog()}>{view ? 'hide' : 'view'}</button>
