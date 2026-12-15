@@ -40,5 +40,13 @@ export default [
       '@stylistic/js/arrow-spacing': ['error', { before: true, after: true }],
       'no-console': 'off'
     }
+  },
+  {
+    files: ['**/*.test.{js,jsx}'],
+    languageOptions: {
+      globals: {
+        ...globals.jest
+      }
+    }
   }
 ]
