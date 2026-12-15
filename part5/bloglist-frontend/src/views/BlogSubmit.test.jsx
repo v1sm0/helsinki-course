@@ -6,7 +6,7 @@ test('calls the event handler with the right details when a new blog is created'
   const createBlog = jest.fn()
   const user = userEvent.setup()
 
-  render(<BlogSubmit createBlog={createBlog} setIsCreatingBlog={() => {}} />)
+  render(<BlogSubmit createBlog={createBlog} onClose={() => {}} />)
 
   const inputs = screen.getAllByRole('textbox')
   await user.type(inputs[0], 'Canonical string reduction')

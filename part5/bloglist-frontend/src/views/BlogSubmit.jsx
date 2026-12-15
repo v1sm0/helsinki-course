@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-export default function BlogSubmit({ createBlog, setIsCreatingBlog }) {
+export default function BlogSubmit({ createBlog, onClose }) {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
@@ -12,20 +12,28 @@ export default function BlogSubmit({ createBlog, setIsCreatingBlog }) {
       setTitle('')
       setAuthor('')
       setUrl('')
+      onClose()
     }
   }
 
   const handleCancel = () => {
-    setIsCreatingBlog(false)
+    onClose()
     setTitle('')
     setAuthor('')
     setUrl('')
   }
 
+  const formStyle = {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+    alignItems: 'start',
+  }
+
   return (
-    <div>
+    <div className="formDiv">
       <h2>Create new blog</h2>
-      <form onSubmit={handleSubmit}>
+      <form style={formStyle} onSubmit={handleSubmit}>
         <label>Title
           <input label="title" type="text" value={title} onChange={(event) => setTitle(event.target.value)} />
         </label>

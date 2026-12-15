@@ -1,7 +1,9 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import loginService from '../services/login'
 
 export default function LoginForm({ username, password, setUsername, setPassword, setUser, setNotification }) {
+  const navigate = useNavigate()
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -13,6 +15,7 @@ export default function LoginForm({ username, password, setUsername, setPassword
       setUsername('')
       setPassword('')
       setNotification(null)
+      navigate('/')
     } catch (error) {
       console.log('wrong credentials', error.response.data)
       setNotification({ type: 'error', message: error.response.data.error })
