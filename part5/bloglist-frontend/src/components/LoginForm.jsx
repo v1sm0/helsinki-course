@@ -1,6 +1,6 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import loginService from '../services/login'
+import { Button, TextField } from '@mui/material'
 
 export default function LoginForm({ username, password, setUsername, setPassword, setUser, setNotification }) {
   const navigate = useNavigate()
@@ -25,31 +25,33 @@ export default function LoginForm({ username, password, setUsername, setPassword
     }
   }
 
+  const buttonStyle = {
+    marginTop: 10
+  }
+
   return (
     <div>
       <h2>Login</h2>
       <form onSubmit={handleLogin}>
         <div>
-          <label>
-            username
-            <input
-              type="text"
-              value={username}
-              onChange={({ target }) => setUsername(target.value)}
-            />
-          </label>
+          <TextField
+            type="text"
+            label="username"
+            variant='standard'
+            value={username}
+            onChange={({ target }) => setUsername(target.value)}
+          />
         </div>
         <div>
-          <label>
-            password
-            <input
-              type="password"
-              value={password}
-              onChange={({ target }) => setPassword(target.value)}
-            />
-          </label>
+          <TextField
+            type="password"
+            label="password"
+            variant='standard'
+            value={password}
+            onChange={({ target }) => setPassword(target.value)}
+          />
         </div>
-        <button type="submit">login</button>
+        <Button style={buttonStyle} variant="contained" type="submit">login</Button>
       </form>
     </div>
   )

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Link, Routes, Route, useNavigate, Navigate } from 'react-router-dom'
+import { Routes, Route, useNavigate, Navigate } from 'react-router-dom'
 import blogService from './services/blogs'
 import LoginForm from './components/LoginForm'
 import Notification from './components/Notification'
+import NavBar from './components/NavBar'
 import loginService from './services/login'
 import Blogs from './views/Blogs'
 import BlogSubmit from './views/BlogSubmit'
@@ -81,15 +82,8 @@ const App = () => {
 
   return (
     <div>
+      <NavBar user={user} handleLogout={handleLogout} />
       <Notification notification={notification} />
-      <div>
-        <Link style={{ marginRight: '10px' }} to="/">blogs</Link>
-        {user && <Link style={{ marginRight: '10px' }} to="/create">new Blog</Link>}
-        {user
-          ? <span>{user.name} logged in <button onClick={handleLogout}>logout</button></span>
-          : <Link to="/login">login</Link>
-        }
-      </div>
       <Routes>
         <Route path="/" element={<Blogs blogs={blogs} />} />
         <Route path="/blogs/:id" element={

@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { Input, Button, TextField } from '@mui/material'
 
 export default function BlogSubmit({ createBlog, onClose }) {
   const [title, setTitle] = useState('')
@@ -34,17 +35,11 @@ export default function BlogSubmit({ createBlog, onClose }) {
     <div className="formDiv">
       <h2>Create new blog</h2>
       <form style={formStyle} onSubmit={handleSubmit}>
-        <label>Title
-          <input label="title" type="text" value={title} onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <label>Author
-          <input label="author" type="text" value={author} onChange={(event) => setAuthor(event.target.value)} />
-        </label>
-        <label>Url
-          <input label="url" type="text" value={url} onChange={(event) => setUrl(event.target.value)} />
-        </label>
-        <button label="create" type="submit">Create</button>
-        <button label="cancel" type="button" onClick={handleCancel}>Cancel</button>
+        <TextField label="title" value={title} onChange={(event) => setTitle(event.target.value)} />
+        <TextField label="author" value={author} onChange={(event) => setAuthor(event.target.value)} />
+        <TextField label="url" value={url} onChange={(event) => setUrl(event.target.value)} />
+        <Button variant="contained" label="create" type="submit">Create</Button>
+        <Button variant="contained" label="cancel" type="button" onClick={handleCancel}>Cancel</Button>
       </form>
     </div>
   )

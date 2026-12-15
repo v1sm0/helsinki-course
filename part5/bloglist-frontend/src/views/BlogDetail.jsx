@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom'
+import { Button, Card, CardContent, Typography } from '@mui/material'
 
 export default function BlogDetail({ blogs, updateBlog, deleteBlog, user }) {
   const { id } = useParams()
@@ -6,17 +7,8 @@ export default function BlogDetail({ blogs, updateBlog, deleteBlog, user }) {
   const blog = blogs.find(blog => blog.id === id)
 
   const blogDetailStyle = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-    alignItems: 'start',
-  }
-
-  const buttonStyle = {
-    backgroundColor: 'blue',
-    color: 'white',
-    padding: '10px',
-    borderRadius: '5px',
+    margin: 10,
+    padding: 10,
   }
 
   if (!blog) {
@@ -33,6 +25,10 @@ export default function BlogDetail({ blogs, updateBlog, deleteBlog, user }) {
       likes: blog.likes + 1
     })
   }
+  const buttonStyle = {
+    margin: 10,
+    padding: 2,
+  }
 
   const handleDelete = () => {
     if (window.confirm('Are you sure you want to delete this blog?')) {
@@ -43,14 +39,19 @@ export default function BlogDetail({ blogs, updateBlog, deleteBlog, user }) {
 
   return (
     <div style={blogDetailStyle}>
-      <h1>{blog.author} : {blog.title}</h1>
-      <a href={blog.url}>{blog.url}</a>
-      <p>
-        likes: {blog.likes}
-        {user && <button style={buttonStyle} onClick={handleLike}>like</button>}
-      </p>
-      <p>added by {blog.user ? blog.user.name : ''}</p>
-      {isCreator && <button style={buttonStyle} onClick={handleDelete}>delete</button>}
+      <Card>
+        <CardContent>
+          <Typography variant="h6" component="h1">{blog.title}</Typography>
+          <Typography variant="subtitle1" >by {blog.author}</Typography>
+          <Typography variant="body1" component="a" href={blog.url}>{blog.url}</Typography>
+          <Typography variant="body1">
+            likes: {blog.likes}
+            {user && <Button style={buttonStyle} variant="contained" size="small" color="primary" onClick={handleLike}>like</Button>}
+            {isCreator && <Button style={buttonStyle} variant="outlined" size="small" color="secondary" onClick={handleDelete}>delete</Button>}
+          </Typography>
+          { user && blog.user && <Typography variant="body1">added by {blog.user.name}</Typography>}
+        </CardContent>
+      </Card>
     </div>
   )
 }

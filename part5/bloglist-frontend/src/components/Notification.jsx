@@ -1,13 +1,11 @@
+import { Alert } from '@mui/material'
+
 export default function Notification({ notification }) {
   if (!notification) {
     return null
   }
 
-  const className = notification.type === 'success' ? 'note' : 'error'
-
   return (
-    <div className={className}>
-      <p>{notification.message}</p>
-    </div>
+    <Alert severity={notification.type}>{notification.message}</Alert>
   )
 }
